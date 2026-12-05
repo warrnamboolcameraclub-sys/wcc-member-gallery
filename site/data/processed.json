@@ -129,9 +129,19 @@
       "entriesImported": 64,
       "entriesForReview": 0,
       "processedAt": "2026-09-11T07:20:23+00:00"
+    },
+    "https://warrnambool.myphotoclub.com.au/results-for-competitions-in-interclub/": {
+      "title": "Interclub",
+      "url": "https://warrnambool.myphotoclub.com.au/results-for-competitions-in-interclub/",
+      "date": "2026-11-05",
+      "expectedEntries": 43,
+      "cdnEntriesFound": 43,
+      "entriesImported": 43,
+      "entriesForReview": 0,
+      "processedAt": "2026-12-05T22:58:46+00:00"
     }
   },
-  "lastRun": "2026-10-12T06:15:43+00:00",
+  "lastRun": "2026-12-05T22:58:46+00:00",
   "mode": "monthly",
   "listingDiagnostics": [
     {
@@ -139,7 +149,7 @@
       "status": 200,
       "finalUrl": "https://warrnambool.myphotoclub.com.au/",
       "htmlBodyParsed": true,
-      "checkedAt": "2026-10-12T06:15:43+00:00"
+      "checkedAt": "2026-12-05T22:58:44+00:00"
     }
   ]
 }
