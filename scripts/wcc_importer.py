@@ -580,6 +580,10 @@ def main() -> int:
     print(f"Data written to: {DATA_DIR}")
     if new_review:
         print("IMPORTANT: review data/review.json before publishing.")
+        print("Review records requiring attention:")
+        for index, record in enumerate(new_review, start=1):
+            print(f"  Review record {index}:")
+            print(json.dumps(record, ensure_ascii=False, indent=2))
     return 0
 
 
