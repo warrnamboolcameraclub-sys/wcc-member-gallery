@@ -564,7 +564,7 @@ def main() -> int:
     write_json(ioty_path, sort_photos(ioty))
     write_json(processed_path, processed)
     write_json(member_ids_path, dict(sorted(member_ids.items())))
-    if new_review:
+    :
         review.extend(new_review)
     write_json(review_path, review)
 
