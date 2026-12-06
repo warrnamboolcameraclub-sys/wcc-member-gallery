@@ -1,3 +1,4 @@
+
 name: Update and deploy member gallery
 
 on:
@@ -6,15 +7,24 @@ on:
     paths:
       - "site/**"
       - ".github/workflows/gallery.yml"
-  
+
   schedule:
-    # Monthly check. GitHub cron uses UTC.
+    # Existing monthly MyPhotoClub import
     - cron: "30 0 10,11,12 * *"
-    
+
+    # Daily annual awards refresh
+    - cron: "15 2 * * *"
+
   workflow_dispatch:
     inputs:
       full_scan:
-        description: "Scan all four historical listing pages instead of page 1 only"
+        description: "Scan all historical competition listing pages"
+        required: false
+        type: boolean
+        default: false
+
+      awards_only:
+        description: "Refresh annual awards without importing competition results"
         required: false
         type: boolean
         default: false
@@ -26,28 +36,40 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     permissions:
       contents: write
       pages: read
+
     steps:
+
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Set up Python
-        if: github.event_name != 'push'
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
           cache: "pip"
 
       - name: Install importer dependencies
-        if: github.event_name != 'push'
+        if: >-
+          (github.event_name == 'workflow_dispatch'
+          && !inputs.awards_only)
+          ||
+          (github.event_name == 'schedule'
+          && github.event.schedule == '30 0 10,11,12 * *')
         run: pip install -r requirements.txt
 
       - name: Import newly published competition results
-        if: github.event_name != 'push'
+        if: >-
+          (github.event_name == 'workflow_dispatch'
+          && !inputs.awards_only)
+          ||
+          (github.event_name == 'schedule'
+          && github.event.schedule == '30 0 10,11,12 * *')
         shell: bash
         run: |
           if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.full_scan }}" == "true" ]]; then
@@ -56,6 +78,159 @@ jobs:
             python scripts/wcc_importer.py
           fi
 
+      - name: Retrieve approved annual awards
+        continue-on-error: true
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import urllib.request
+          from pathlib import Path
+
+          url = (
+              "https://script.google.com/macros/s/"
+              "AKfycbwjOkoZmLY7OvzANnsQg3vZDzY0MybIcyRhFItIwP_FqYYdYT4xG2sz_j_aPLWuN-57"
+              "/exec"
+          )
+
+          target = Path("site/data/annual_awards.json")
+
+          print("Retrieving approved WCC annual awards...")
+
+          request = urllib.request.Request(
+              url,
+              headers={"User-Agent": "WCC Annual Awards Importer"}
+          )
+
+          with urllib.request.urlopen(
+              request,
+              timeout=60
+          ) as response:
+
+              data = json.loads(
+                  response.read().decode("utf-8-sig")
+              )
+
+          if not isinstance(data, dict):
+              raise ValueError("Invalid annual awards response.")
+
+          if data.get("ok") is not True:
+              raise ValueError("Google Apps Script reports an export error.")
+
+          if data.get("schemaVersion") != 1:
+              raise ValueError("Unsupported annual awards schema.")
+
+          awards = data.get("awards")
+
+          if not isinstance(awards, list):
+              raise ValueError("Missing annual awards list.")
+
+          required = {
+              "year",
+              "awardId",
+              "awardName",
+              "description",
+              "awardType",
+              "displayOrder",
+              "photographer",
+              "imageTitle",
+              "section",
+              "imageReference",
+              "image",
+              "largeImage"
+          }
+
+          valid_types = {
+              "Any IOTY image",
+              "Monochrome IOTY image",
+              "Photographer"
+          }
+
+          seen = set()
+
+          for award in awards:
+
+              if not isinstance(award, dict):
+                  raise ValueError("Invalid award record.")
+
+              if not required.issubset(award):
+                  raise ValueError("Incomplete annual award record.")
+
+              year = award["year"]
+              order = award["displayOrder"]
+
+              if type(year) is not int or not 1800 <= year <= 9999:
+                  raise ValueError("Invalid award year.")
+
+              if type(order) is not int or order < 1:
+                  raise ValueError("Invalid display order.")
+
+              for field in required - {"year", "displayOrder"}:
+                  if not isinstance(award[field], str):
+                      raise ValueError(f"Invalid field: {field}")
+
+              if not all(
+                  award[field].strip()
+                  for field in (
+                      "awardId",
+                      "awardName",
+                      "photographer"
+                  )
+              ):
+                  raise ValueError("Missing award information.")
+
+              if award["awardType"] not in valid_types:
+                  raise ValueError("Invalid award type.")
+
+              if award["awardType"] != "Photographer":
+
+                  if not award["imageReference"] or not award["imageTitle"]:
+                      raise ValueError("Winning image reference is missing.")
+
+              key = (year, award["awardId"])
+
+              if key in seen:
+                  raise ValueError(f"Duplicate annual award: {key}")
+
+              seen.add(key)
+
+          awards.sort(
+              key=lambda a: (
+                  -a["year"],
+                  a["displayOrder"],
+                  a["awardId"]
+              )
+          )
+
+          output = {
+              "ok": True,
+              "schemaVersion": 1,
+              "awards": awards
+          }
+
+          # Replace the existing file only after
+          # successful retrieval and validation.
+
+          content = json.dumps(
+              output,
+              ensure_ascii=False,
+              indent=2,
+              sort_keys=True
+          ) + "\n"
+
+          temporary = target.with_suffix(".tmp")
+
+          temporary.write_text(
+              content,
+              encoding="utf-8"
+          )
+
+          temporary.replace(target)
+
+          print(f"Retrieved {len(awards)} approved annual awards.")
+
+          PY
+
       - name: Validate gallery data
         run: |
           python - <<'PY'
@@ -63,30 +238,82 @@ jobs:
           from pathlib import Path
 
           root = Path("site/data")
-          photos = json.loads((root / "photos.json").read_text(encoding="utf-8"))
-          ioty = json.loads((root / "ioty.json").read_text(encoding="utf-8"))
-          review = json.loads((root / "review.json").read_text(encoding="utf-8"))
 
-          required = {"member","title","competition","section","result","image","largeImage"}
-          bad = [i for i,p in enumerate(photos) if not required.issubset(p) or not all(p.get(k) for k in required)]
+          photos = json.loads(
+              (root / "photos.json").read_text(encoding="utf-8")
+          )
+
+          ioty = json.loads(
+              (root / "ioty.json").read_text(encoding="utf-8")
+          )
+
+          review = json.loads(
+              (root / "review.json").read_text(encoding="utf-8")
+          )
+
+          required = {
+              "member",
+              "title",
+              "competition",
+              "section",
+              "result",
+              "image",
+              "largeImage"
+          }
+
+          bad = [
+              i for i, p in enumerate(photos)
+              if not required.issubset(p)
+              or not all(p.get(k) for k in required)
+          ]
+
           if bad:
-              raise SystemExit(f"Invalid regular gallery records: {bad[:10]}")
+              raise SystemExit(
+                  f"Invalid regular gallery records: {bad[:10]}"
+              )
+
           if review:
-              raise SystemExit(f"Importer produced {len(review)} review record(s). Review required before publishing.")
-          print(f"Validated {len(photos)} regular images and {len(ioty)} IOTY award images.")
+              raise SystemExit(
+                  f"Importer produced {len(review)} review record(s). "
+                  "Review required before publishing."
+              )
+
+          print(
+              f"Validated {len(photos)} regular images "
+              f"and {len(ioty)} IOTY award images."
+          )
+
+          awards_file = root / "annual_awards.json"
+
+          if awards_file.exists():
+
+              annual = json.loads(
+                  awards_file.read_text(encoding="utf-8")
+              )
+
+              print(
+                  f"{len(annual['awards'])} approved "
+                  "annual awards available."
+              )
+
+          else:
+
+              print("Annual awards have not yet been retrieved.")
+
           PY
 
       - name: Commit updated data
-        if: github.event_name != 'push'
         shell: bash
         run: |
-          if git diff --quiet -- site/data; then
-            echo "No new gallery data."
+          git add site/data
+
+          if git diff --cached --quiet; then
+            echo "No new gallery or annual awards data."
           else
             git config user.name "WCC Gallery Bot"
             git config user.email "wcc-gallery-bot@users.noreply.github.com"
-            git add site/data
-            git commit -m "Update MyPhotoClub gallery data"
+
+            git commit -m "Update competition and annual awards data"
             git push
           fi
 
@@ -101,14 +328,18 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+
     permissions:
       contents: read
       pages: write
       id-token: write
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
