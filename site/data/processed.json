@@ -139,9 +139,19 @@
       "entriesImported": 43,
       "entriesForReview": 0,
       "processedAt": "2026-12-05T22:58:46+00:00"
+    },
+    "https://warrnambool.myphotoclub.com.au/results-for-competitions-in-image-of-the-year-2/": {
+      "title": "Image of the Year",
+      "url": "https://warrnambool.myphotoclub.com.au/results-for-competitions-in-image-of-the-year-2/",
+      "date": "2026-12-06",
+      "expectedEntries": 65,
+      "cdnEntriesFound": 65,
+      "entriesImported": 65,
+      "entriesForReview": 0,
+      "processedAt": "2026-12-06T02:38:05+00:00"
     }
   },
-  "lastRun": "2026-12-06T02:33:57+00:00",
+  "lastRun": "2026-12-06T02:38:05+00:00",
   "mode": "monthly",
   "listingDiagnostics": [
     {
@@ -149,7 +159,7 @@
       "status": 200,
       "finalUrl": "https://warrnambool.myphotoclub.com.au/",
       "htmlBodyParsed": true,
-      "checkedAt": "2026-12-06T02:33:57+00:00"
+      "checkedAt": "2026-12-06T02:38:03+00:00"
     }
   ]
 }
