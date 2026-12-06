@@ -372,6 +372,50 @@ def stable_key(photo: dict) -> str:
     return "|".join([photo.get("sourcePost", ""), photo.get("image", ""), photo.get("member", "")])
 
 
+MONTH_NAMES = (
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+)
+MONTH_RE = re.compile(r"\b(" + "|".join(MONTH_NAMES) + r")\b", re.I)
+YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
+COLOUR_QUALIFIER = r"(?:monochrome|mono|colou?r|black\s*(?:and|&)\s*white|b&w)"
+
+
+def gallery_set_subject(section: str) -> str:
+    """Extract the set subject without print/EDPI or colour qualifiers."""
+    section = clean_text(section or "")
+    if not re.search(r"\bset\b", section, re.I):
+        return ""
+    # Known source formats include 'EDPI Set – PAREIDOLIA',
+    # 'Print Set – COLOUR- PANORAMA', and 'EDPI Set Subject Mono – Old Wood'.
+    tail = re.split(r"\bset(?:\s+subject)?\b", section, maxsplit=1, flags=re.I)[1]
+    tail = tail.strip(" –—:-")
+    tail = re.sub(r"^" + COLOUR_QUALIFIER + r"\b[\s–—:-]*", "", tail, flags=re.I)
+    tail = re.sub(r"[\s–—:-]+" + COLOUR_QUALIFIER + r"$", "", tail, flags=re.I)
+    tail = clean_text(tail).strip(" –—:-")
+    return tail.title() if tail.isupper() else tail
+
+
+def enrich_gallery_metadata(photo: dict) -> bool:
+    """Backfill missing filter metadata; never overwrite existing valid values."""
+    before = dict(photo)
+    competition = photo.get("competition") or ""
+    date = photo.get("competitionDate") or ""
+    try:
+        result_date = datetime.fromisoformat(date.replace("Z", "+00:00"))
+    except (ValueError, TypeError, AttributeError):
+        result_date = None
+    year_match = YEAR_RE.search(competition)
+    month_match = MONTH_RE.search(competition)
+    if not photo.get("competitionYear"):
+        photo["competitionYear"] = int(year_match.group()) if year_match else (result_date.year if result_date else None)
+    if not photo.get("competitionMonth"):
+        photo["competitionMonth"] = month_match.group().capitalize() if month_match else (MONTH_NAMES[result_date.month - 1] if result_date else "")
+    if photo.get("setSubject") is None:
+        photo["setSubject"] = gallery_set_subject(photo.get("section") or "")
+    return photo != before
+
+
 def sort_photos(items: list[dict]) -> list[dict]:
     return sorted(items, key=lambda x: (
         x.get("member", "").casefold(), x.get("competitionDate") or "",
@@ -457,6 +501,11 @@ def main() -> int:
     processed["lastRun"] = now_iso()
     processed["mode"] = "initial" if args.initial else "monthly"
     processed["listingDiagnostics"] = listing_diagnostics
+    # Repair already-imported photos as well as enriching new imports.
+    # Run even when every result post has already been processed.
+    enriched_regular = sum(enrich_gallery_metadata(photo) for photo in photos)
+    enriched_ioty = sum(enrich_gallery_metadata(photo) for photo in ioty)
+    print(f"  Gallery metadata updated: {enriched_regular} regular, {enriched_ioty} IOTY records")
     write_json(photos_path, sort_photos(photos))
     write_json(ioty_path, sort_photos(ioty))
     write_json(processed_path, processed)
