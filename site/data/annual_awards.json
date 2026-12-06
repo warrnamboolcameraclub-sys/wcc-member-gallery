@@ -1,0 +1,90 @@
+{
+  "awards": [
+    {
+      "awardId": "IOTY",
+      "awardName": "Overall Image of the Year",
+      "awardType": "Any IOTY image",
+      "description": "Best overall image from the annual Image of the Year competition.",
+      "displayOrder": 1,
+      "image": "https://d1yqbttab18pa1.cloudfront.net/11754/a62b50c4fd35c754cbe8bcb0a4509c24-small.jpg",
+      "imageReference": "https://d1yqbttab18pa1.cloudfront.net/11754/a62b50c4fd35c754cbe8bcb0a4509c24-large.jpg",
+      "imageTitle": "Bucking Cowboy",
+      "largeImage": "https://d1yqbttab18pa1.cloudfront.net/11754/a62b50c4fd35c754cbe8bcb0a4509c24-large.jpg",
+      "photographer": "Stan McCullagh",
+      "section": "EDPI Set – Open",
+      "year": 2026
+    },
+    {
+      "awardId": "MONO",
+      "awardName": "The Len Aisling Memorial Best Monochrome Image Award",
+      "awardType": "Monochrome IOTY image",
+      "description": "Best monochrome image from the annual Image of the Year competition, including prints and EDPI.",
+      "displayOrder": 2,
+      "image": "https://d1yqbttab18pa1.cloudfront.net/16066/e0255749f12a850d87c39ffac97486d5-small.jpg",
+      "imageReference": "https://d1yqbttab18pa1.cloudfront.net/16066/e0255749f12a850d87c39ffac97486d5-large.jpg",
+      "imageTitle": "Great White Egret",
+      "largeImage": "https://d1yqbttab18pa1.cloudfront.net/16066/e0255749f12a850d87c39ffac97486d5-large.jpg",
+      "photographer": "Tania Jacobson",
+      "section": "Print Open – Monochrome",
+      "year": 2026
+    },
+    {
+      "awardId": "POTY",
+      "awardName": "The John Culver Photographer of the Year Award",
+      "awardType": "Photographer",
+      "description": "Annual Photographer of the Year award.",
+      "displayOrder": 3,
+      "image": "",
+      "imageReference": "",
+      "imageTitle": "",
+      "largeImage": "",
+      "photographer": "Phillip Morris",
+      "section": "",
+      "year": 2026
+    },
+    {
+      "awardId": "IOTY",
+      "awardName": "Overall Image of the Year",
+      "awardType": "Any IOTY image",
+      "description": "Best overall image from the annual Image of the Year competition.",
+      "displayOrder": 1,
+      "image": "https://d1yqbttab18pa1.cloudfront.net/15972/8e9493789776293bbccc6616fd640d20-small.jpg",
+      "imageReference": "https://d1yqbttab18pa1.cloudfront.net/15972/8e9493789776293bbccc6616fd640d20-large.jpg",
+      "imageTitle": "Time To Fly",
+      "largeImage": "https://d1yqbttab18pa1.cloudfront.net/15972/8e9493789776293bbccc6616fd640d20-large.jpg",
+      "photographer": "Richard Conway",
+      "section": "EDPI Open",
+      "year": 2025
+    },
+    {
+      "awardId": "MONO",
+      "awardName": "The Len Aisling Memorial Best Monochrome Image Award",
+      "awardType": "Monochrome IOTY image",
+      "description": "Best monochrome image from the annual Image of the Year competition, including prints and EDPI.",
+      "displayOrder": 2,
+      "image": "https://d1yqbttab18pa1.cloudfront.net/15624/c1f821a5c2ce5283d079f45268d43cec-small.jpg",
+      "imageReference": "https://d1yqbttab18pa1.cloudfront.net/15624/c1f821a5c2ce5283d079f45268d43cec-large.jpg",
+      "imageTitle": "Spitfire then Lightning",
+      "largeImage": "https://d1yqbttab18pa1.cloudfront.net/15624/c1f821a5c2ce5283d079f45268d43cec-large.jpg",
+      "photographer": "Jason Carter",
+      "section": "Monochrome Print Open",
+      "year": 2025
+    },
+    {
+      "awardId": "POTY",
+      "awardName": "The John Culver Photographer of the Year Award",
+      "awardType": "Photographer",
+      "description": "Annual Photographer of the Year award.",
+      "displayOrder": 3,
+      "image": "",
+      "imageReference": "",
+      "imageTitle": "",
+      "largeImage": "",
+      "photographer": "Lyn McConnell",
+      "section": "",
+      "year": 2025
+    }
+  ],
+  "ok": true,
+  "schemaVersion": 1
+}
