@@ -1138,6 +1138,12 @@ function annualAwardTrophy(){
 
 const photographerPortfolios = [
   {
+    year: 2025,
+    photographer: 'Lyn McConnell',
+    url: 'https://warrnamboolcameraclub-sys.github.io/photographer-of-the-year/2025/',
+    label: 'Take a look at Lyn’s work for 2025'
+  },
+  {
     year: 2026,
     photographer: 'Phillip Morris',
     url: 'https://warrnamboolcameraclub-sys.github.io/photographer-of-the-year/2026/',
