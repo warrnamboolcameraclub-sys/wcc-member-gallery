@@ -755,6 +755,13 @@ function setupAnnualAwardsStyles(){
       margin-bottom:34px;
     }
 
+    .award-portfolio{
+      color:#e8cc85;
+      display:inline-block;
+      padding:12px 0;
+      text-decoration:underline;
+    }
+
     .annual-award-card{
       min-width:0;
       border:1px solid #8c7542;
@@ -1129,6 +1136,15 @@ function annualAwardTrophy(){
  No specific award names are hardcoded.
 ************************************************************/
 
+const photographerPortfolios = [
+  {
+    year: 2026,
+    photographer: 'Phillip Morris',
+    url: 'https://warrnamboolcameraclub-sys.github.io/photographer-of-the-year/2026/',
+    label: 'Take a look at Phil’s work for 2026'
+  }
+];
+
 function annualAwardCard(award){
 
   const featured =
@@ -1175,6 +1191,9 @@ function annualAwardCard(award){
   **********************************************************/
 
   if(award.awardType === 'Photographer'){
+    const portfolio = award.awardId === 'POTY' && photographerPortfolios.find(
+      entry => entry.year === Number(award.year) && entry.photographer === award.photographer
+    );
 
     return `
       <article class="${cardClass}">
@@ -1188,6 +1207,7 @@ function annualAwardCard(award){
           <div class="annual-award-photographer">
             ${esc(award.photographer)}
           </div>
+          ${portfolio ? `<a class="award-portfolio" href="${esc(portfolio.url)}">${esc(portfolio.label)}</a>` : ''}
 
         </div>
 
